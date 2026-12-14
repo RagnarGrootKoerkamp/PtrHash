@@ -3,6 +3,9 @@
 <!-- next-header -->
 
 ## git
+- Fix [#46](https://github.com/RagnarGrootKoerkamp/ptrhash/issues/46): fix the
+  number-of-parts computation for small n, where the large-n asymptotic formula
+  blows up.
 
 ## 2.1.5
 Make builds for small `n` more reliable:

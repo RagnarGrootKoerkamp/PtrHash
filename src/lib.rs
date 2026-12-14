@@ -558,17 +558,29 @@ impl<
         };
 
         // Formula of Vigna, eps-cost-sharding: https://arxiv.org/abs/2503.18397
-        // (1-alpha)/2, so that on average we still have some room to play with.
+        // We use eps=(1-alpha)/2 (with the /2) as the target max-load of each part.
+        // That way, we use half the 'space' between alpha and 1 for the variance of the part size,
+        // and half of it for the empty slots needed to build the PtrHash data structure.
         let parts = if SINGLE_PART {
             1
         } else {
             let eps = (1.0 - params.alpha) / 2.0;
             let x = n as f64 * eps * eps / 2.0;
-            // Half the number of target parts for some safety margin.
-            // Otherwise, the largest part is often still too large for small inputs.
-            let target_parts = x / x.ln() / 2.0;
-            let parts_per_shard = (target_parts.floor() as usize) / shards;
-            parts_per_shard.max(1) * shards
+            // The `target_parts` computation below only works for sufficiently large x.
+            // In fact, ln(x) is negative for x<1 and blows up at x=1,
+            // and x/ln(x) is decreasing rather than increasing for x<e.
+            // Only for x>9 or so do we actually get target_parts>=2.
+            // See issue #46.
+            if x < 9.0 {
+                1
+            } else {
+                // We halve the number of target parts (i.e. roughly doubling the
+                // size of each part) for some additional safety margin.
+                // Without this, the largest part is sometimes overloaded for small inputs.
+                let target_parts = x / x.ln() / 2.0;
+                let parts_per_shard = (target_parts.floor() as usize) / shards;
+                parts_per_shard.max(1) * shards
+            }
         };
 
         let keys_per_part = n / parts;
