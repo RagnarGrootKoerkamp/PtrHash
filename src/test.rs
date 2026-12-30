@@ -8,6 +8,23 @@ static ENV_LOGGER: LazyLock<()> = LazyLock::new(|| {
     env_logger::init();
 });
 
+#[test]
+fn hasher_selection() {
+    #[cfg(feature = "fxhash")]
+    type Expected = hash::FxHash;
+    #[cfg(not(feature = "fxhash"))]
+    type Expected = hash::Xxh3;
+
+    let keys = generate_keys(100);
+    let table: FastPtrHash = FastPtrHash::new(&keys, PtrHashParams::default_fast());
+    let _: FastPtrHash<Expected> = table;
+    let table = FastPtrHash::<hash::NoHash>::new(&keys, PtrHashParams::default_fast());
+    let mut indices: Vec<_> = keys.iter().map(|key| table.index(key)).collect();
+    indices.sort_unstable();
+    indices.dedup();
+    assert_eq!(indices.len(), keys.len());
+}
+
 /// Construct the MPHF and test all keys are mapped to unique indices.
 #[test]
 fn construct_random() {

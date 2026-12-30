@@ -89,7 +89,7 @@
 //! PtrHash benefits from using an as-fast-as-possible hash function.
 //!
 //! - If your keys are already random integers, use [`hash::NoHash`].
-//! - For integers, use [`hash::FastIntHash`], which aliases the fast-but-weak [`hash::FxHash`]. Otherwise, try [`hash::StrongerIntHash`].
+//! - For integers, use [`hash::FastIntHash`], which defaults to `FxHash` (or [`hash::Xxh3`] without the `fxhash` feature). Otherwise, try [`hash::StrongerIntHash`].
 //! - For strings, use [`hash::StringHash`] when the number of keys is at most `10^9`, and use [`hash::StringHash128`] for more keys. These alias [`hash::Gx`] and [`hash::Gx128`].
 //!
 //! See the [`hash`] module documentation for better hashes in case these cause hash collisions.
@@ -372,7 +372,7 @@ type PilotHash = u64;
 /// - `Key`: The type of keys to hash.
 /// - `BF`: The bucket function to use. Inferred from `PtrHashParams` when calling `PtrHash::new()`.
 /// - `F`: The packing to use for remapping free slots, default `CachelineEf`.
-/// - `Hx`: The hasher to use for keys, default `FxHash` for integers, but consider
+/// - `Hx`: The hasher to use for keys, default [`hash::FastIntHash`] for integers, but consider
 ///       `hash::StringHash` (using `gxhash`) for strings, or `hash::StringHash128` when the number of string keys is very
 ///       large.
 /// - `V`: The pilots type. Usually `Vec<u8>`, or `&[u8]` for Epserde.

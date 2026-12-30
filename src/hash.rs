@@ -4,7 +4,7 @@
 //!
 //! We provide:
 //! - [`NoHash`]: does nothing -- only use on truly random keys.
-//! - [`FastIntHash`] = [`FxHash`], which does a single wrapping multiplication and should be good enough most of the time.
+//! - [`FastIntHash`] uses `FxHash` by default and [`Xxh3`] without the `fxhash` feature.
 //! - [`StrongerIntHash`]: Use this when the input keys are very regular, eg `0..1000`. (But then why do you need an MPHF anyway?)
 //!                Does a `u128` multiplication, and xors the high and low word together, like xxh3. Then does one more multiplication. Not very scientific but 'it works'.
 //! - [`GxInt`]: GxHash, but with the type 'inlined' so that it optimized better.
@@ -21,7 +21,7 @@
 //! For string keys, use [`StringHash`] for 64-bit hashes and [`StringHash128`] for 128-bit hashes.
 //! These are aliases for 64bit and 128bit versions of gxhash, respectively.
 //!
-//! Another option is to use [`FxHash`] instead.
+//! With the `fxhash` feature, another option is `FxHash`.
 //!
 //! In general any type implementing `Hasher` can be used, but it may be more
 //! efficient to implement [`KeyHasher`] yourself for your key type, to directly
@@ -87,9 +87,18 @@ impl<Key: KeyT + ?Sized, H: core::hash::Hasher + Default + Clone + Sync> KeyHash
 
 // Aliases
 
-/// A slightly faster but weaker hash for sufficiently random integers. Uses [`fxhash::FxHasher64`].
-pub type FastIntHash = fxhash::FxHasher64;
+/// Historical default for sufficiently random integers.
+#[cfg(feature = "fxhash")]
 pub type FxHash = fxhash::FxHasher64;
+
+/// Default hasher. Select a concrete hasher explicitly when building and
+/// querying a table across builds with potentially different feature sets.
+#[cfg(feature = "fxhash")]
+pub type FastIntHash = FxHash;
+/// Default hasher when the `fxhash` feature is disabled.
+#[cfg(not(feature = "fxhash"))]
+pub type FastIntHash = Xxh3;
+
 /// Type alias for xxhash (XXH3) hasher.
 ///
 /// Prefer [`Xxh3Int`] for integers, which avoids some overhead of the default hasher.
