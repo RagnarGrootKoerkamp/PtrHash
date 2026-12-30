@@ -41,14 +41,14 @@ fn main() {
         });
 
         let ptr_hash = FastPtrHash::<FastIntHash, _>::new(&keys, PtrHashParams::default_fast());
-        time(n, "FastPtrHash<FxHash>", || {
+        time(n, "FastPtrHash<FastIntHash>", || {
             for key in &keys {
                 black_box(ptr_hash.index(key));
             }
         });
 
         let ptr_hash = DefaultPtrHash::<FastIntHash, _>::new(&keys, PtrHashParams::default());
-        time(n, "DefaultPtrHash<FxHash>", || {
+        time(n, "DefaultPtrHash<FastIntHash>", || {
             for key in &keys {
                 black_box(ptr_hash.index(key));
             }
@@ -56,7 +56,7 @@ fn main() {
 
         let ptr_hash =
             CompactPtrHash::<FastIntHash, _>::new(&keys, PtrHashParams::default_compact());
-        time(n, "CompactPtrHash<FxHash>", || {
+        time(n, "CompactPtrHash<FastIntHash>", || {
             for key in &keys {
                 black_box(ptr_hash.index(key));
             }

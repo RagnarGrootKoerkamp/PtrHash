@@ -58,17 +58,17 @@ fn main() {
     let keys = generate_keys(n);
     bench::<ptr_hash::bucket_fn::Linear, FastIntHash, Vec<u32>, true, false>(
         &keys,
-        "FastPtrHash<FxHash>",
+        "FastPtrHash<FastIntHash>",
         PtrHashParams::default_fast(),
     );
     bench::<ptr_hash::bucket_fn::Linear, FastIntHash, Vec<u32>, true, true>(
         &keys,
-        "DefaultPtrHash<FxHash>",
+        "DefaultPtrHash<FastIntHash>",
         PtrHashParams::default(),
     );
     bench::<ptr_hash::bucket_fn::CubicEps, FastIntHash, ptr_hash::pack::EliasFano, false, true>(
         &keys,
-        "CompactPtrHash<FxHash>",
+        "CompactPtrHash<FastIntHash>",
         PtrHashParams::default_compact(),
     );
 }

@@ -3,6 +3,10 @@
 <!-- next-header -->
 
 ## git
+- Make `fxhash` optional and enabled by default. **Breaking for builds without
+  default features:** enable `fxhash` explicitly to retain the `FxHash` alias and
+  the previous `FastIntHash` mapping. Otherwise `FastIntHash` uses XXH3. Select
+  an explicit hasher if stored tables must work across different feature sets.
 - Fix [#46](https://github.com/RagnarGrootKoerkamp/ptrhash/issues/46): fix the
   number-of-parts computation for small n, where the large-n asymptotic formula
   blows up.
