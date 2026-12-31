@@ -23,7 +23,7 @@ incremental = true
 
 [dependencies]
 bitvec = "1.0.1"
-colored = "3.0.0"
+colored = { package = "tinto", version = "0.1" }
 itertools = "0.15.0"
 rand = "0.10.2"
 rand_chacha = "0.10.0"
